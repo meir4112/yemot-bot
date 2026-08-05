@@ -24,10 +24,16 @@ app.all('/chat', async (req, res) => {
 
         const replyText = completion.choices[0].message.content;
 
-        // ניקוי סימנים מיוחדים להקראה נקייה בטלפון
+        // ניקוי סימנים מיוחדים וירידות שורה להקראה נקייה בטלפון
         const cleanReply = replyText.replace(/[*_#]/g, '');
+        const cleanResponse = cleanReply.replace(/[\r\n]+/g, ' ');
 
-        res.send(`id_list_message=t-${cleanReply}`);
+        // מחזיר את התשובה עם אפשרות לקטיעה על ידי מקש 1 והעברה להקלטת השאלה הבאה
+        const responseText = 
+          `read=t-${cleanResponse}=val_1,yes,1,1,7,בקרות,TAP,no,0,sec_10` +
+          `&read=t-דבר לאחר הצליל=record_file,no,1,1,7,בקרות,VOICE,no,5,sec_10`;
+
+        res.send(responseText);
 
     } catch (error) {
         console.error("Error:", error);
